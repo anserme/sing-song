@@ -1,0 +1,33 @@
+{
+  "panel_type": "xboard",
+  "api_host": "https://api-soga.lumenlink.cc",
+  "api_key": "7icobfEfeCKRi6Ta",
+  "node_id": 160,
+  "node_type": "ss",
+  "update_interval": 60,
+  "log_level": "debug",
+  "log_file": "song/panel.log",
+  "proxy_protocol": true,
+  "tcp_brutal": false,
+  "up_mbps": 100,
+  "down_mbps": 100,
+  "tls":{
+    "enabled": false,
+    "server_name": "",
+    "certificate_path": "",
+    "key_path": "",
+    "acme": {
+      "domain": [],
+      "data_directory": "",
+      "default_server_name": "",
+      "email": "",
+      "provider": "letsencrypt",
+      "disable_http_challenge": false,
+      "disable_tls_alpn_challenge": false,
+      "dns01_challenge": {
+        "provider": "cloudflare",
+        "api_token": ""
+      }
+    }
+  }
+}

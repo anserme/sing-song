@@ -1,0 +1,33 @@
+{
+  "panel_type": "{{PANEL_TYPE}}",
+  "api_host": "{{API_HOST}}",
+  "api_key": "{{API_KEY}}",
+  "node_id": {{NODE_ID}},
+  "node_type": "{{NODE_TYPE}}",
+  "update_interval": 60,
+  "log_level": "{{LOG_LEVEL}}",
+  "log_file": "song/panel.log",
+  "proxy_protocol": {{PROXY_PROTOCOL}},
+  "tcp_brutal": {{TCP_BRUTAL}},
+  "up_mbps": {{UP_MBPS}},
+  "down_mbps": {{DOWN_MBPS}},
+  "tls": {
+    "enabled": false,
+    "server_name": "",
+    "certificate_path": "",
+    "key_path": "",
+    "acme": {
+      "domain": [],
+      "data_directory": "",
+      "default_server_name": "",
+      "email": "",
+      "provider": "letsencrypt",
+      "disable_http_challenge": false,
+      "disable_tls_alpn_challenge": false,
+      "dns01_challenge": {
+        "provider": "cloudflare",
+        "api_token": ""
+      }
+    }
+  }
+}

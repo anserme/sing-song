@@ -255,3 +255,19 @@ func (h *inboundTransportHandler) NewConnectionEx(ctx context.Context, conn net.
 	h.logger.InfoContext(ctx, "inbound connection from ", metadata.Source)
 	(*Inbound)(h).NewConnectionEx(ctx, conn, metadata, onClose)
 }
+
+func (h *Inbound) UpdateUsers(users []string, passwords []string) error {
+	err := h.service.UpdateUsers(common.MapIndexed(users, func(index int, user string) int {
+		return index
+	}), passwords)
+	if err != nil {
+		return err
+	}
+	h.users = common.MapIndexed(users, func(index int, user string) option.TrojanUser {
+		return option.TrojanUser{
+			Name:     user,
+			Password: passwords[index],
+		}
+	})
+	return nil
+}

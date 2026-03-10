@@ -270,3 +270,10 @@ update:
 	git fetch
 	git reset FETCH_HEAD --hard
 	git clean -fdx
+
+release_song:
+	go run ./cmd/internal/build goreleaser release -f .goreleaser_song.yaml --clean --skip publish --snapshot
+	mkdir dist/release_song
+	mv dist/sing-song_* dist/release_song
+	ghr --replace --draft --prerelease -p 5 "v${VERSION}" dist/release_song
+	rm -r dist/release_song

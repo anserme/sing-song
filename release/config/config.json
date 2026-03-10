@@ -5,27 +5,69 @@
   "dns": {
     "servers": [
       {
-        "address": "tls://8.8.8.8"
+        "tag": "cloudflare",
+        "type": "udp",
+        "server": "1.1.1.1"
       }
     ]
   },
   "inbounds": [
     {
-      "type": "shadowsocks",
+      "type": "vless",
       "listen": "::",
-      "listen_port": 8080,
-      "network": "tcp",
-      "method": "2022-blake3-aes-128-gcm",
-      "password": "Gn1JUS14bLUHgv1cWDDp4A==",
+      "listen_port": 8443,
       "multiplex": {
         "enabled": true,
-        "padding": true
-      }
+        "padding": false,
+        "brutal": {
+          "enabled": true,
+          "up_mbps": 100,
+          "down_mbps": 100
+        }
+      },
+      "tls": {
+        "enabled": true,
+        "server_name": "www.microsoft.com",
+        "reality": {
+          "enabled": true,
+          "handshake": {
+            "server": "www.microsoft.com",
+            "server_port": 443
+          },
+          "private_key": "8NxAQ83zkvF_I_ysCWtWC-NwLE757QbXNOQEI5zV734",
+          "short_id": [
+            "8352e4aa"
+          ]
+        }
+      },
+      "users": [
+        {
+          "name": "sekai",
+          "uuid": "2c350d8d-35be-37c0-8f7a-095607d9284d",
+          "flow": ""
+        }
+      ]
     }
   ],
   "outbounds": [
     {
       "type": "direct"
+    },
+    {
+      "tag": "1.1.1.1",
+      "type": "direct",
+      "inet4_bind_address": "1.1.1.1"
+    },
+    {
+      "type": "socks",
+      "tag": "socks-out",
+
+      "server": "tetxgbzchiodfcpzcjendjaszicjxzcjszczcnnzxjcajsczxczxnszhjfcdsu.zichsnzdbshyzxhznczxncn.com",
+      "server_port": 1080,
+      "version": "5",
+      "username": "tetxgbzchiodfcpzcjendjaszicjxzcjszczcnnzxjcajsczxczxnszhjfcdsutetxgbzchiodfcpzcjendjaszicjxzcjszczcnnzxjcajsczxczxnszhjfcdsu",
+      "password": "admin",
+      "udp_over_tcp": false
     },
     {
       "type": "dns",
@@ -35,8 +77,20 @@
   "route": {
     "rules": [
       {
-        "port": 53,
-        "outbound": "dns-out"
+        "action": "sniff",
+        "timeout": "1s"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "domain_regex": [
+          "^stun\\..+"
+        ],
+        "action": "reject",
+        "method": "default",
+        "no_drop": false
       }
     ]
   }

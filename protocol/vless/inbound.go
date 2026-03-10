@@ -212,3 +212,36 @@ func (h *inboundTransportHandler) NewConnectionEx(ctx context.Context, conn net.
 	h.logger.InfoContext(ctx, "inbound connection from ", metadata.Source)
 	(*Inbound)(h).NewConnectionEx(ctx, conn, metadata, onClose)
 }
+
+func (h *Inbound) UpdateUsers(users []string, passwords []string) error {
+	// 在 vless 中，passwords 参数实际是 UUIDs
+	if len(users) != len(passwords) {
+		return E.New("users and UUIDs length mismatch")
+	}
+
+	// 重建 users 列表
+	newUsers := make([]option.VLESSUser, len(users))
+	for i := range users {
+		newUsers[i] = option.VLESSUser{
+			Name: users[i],
+			UUID: passwords[i], // passwords 参数在这里实际是 UUID
+			Flow: "",           // 默认为空，如需保留原有 flow 可以进行映射
+		}
+	}
+	h.users = newUsers
+
+	// 更新 service
+	h.service.UpdateUsers(
+		common.MapIndexed(h.users, func(index int, _ option.VLESSUser) int {
+			return index
+		}),
+		common.Map(h.users, func(it option.VLESSUser) string {
+			return it.UUID
+		}),
+		common.Map(h.users, func(it option.VLESSUser) string {
+			return it.Flow
+		}),
+	)
+
+	return nil
+}

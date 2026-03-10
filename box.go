@@ -27,6 +27,7 @@ import (
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/protocol/direct"
 	"github.com/sagernet/sing-box/route"
+	songService "github.com/sagernet/sing-box/song/service"
 	"github.com/sagernet/sing/common"
 	E "github.com/sagernet/sing/common/exceptions"
 	F "github.com/sagernet/sing/common/format"
@@ -363,6 +364,17 @@ func New(options Options) (*Box, error) {
 			service.MustRegister[adapter.V2RayServer](ctx, v2rayServer)
 		}
 	}
+
+	songServer, err := songService.NewSongServer(logFactory.NewLogger("song-api"))
+	if err != nil {
+		return nil, E.Cause(err, "create song-server")
+	}
+	if songServer.StatsLimiter() != nil {
+		router.AppendTracker(songServer.StatsLimiter())
+		internalServices = append(internalServices, songServer)
+		service.MustRegister[adapter.SongServer](ctx, songServer)
+	}
+
 	if ntpOptions.Enabled {
 		ntpDialer, err := dialer.New(ctx, ntpOptions.DialerOptions, ntpOptions.ServerIsDomain())
 		if err != nil {
@@ -517,6 +529,14 @@ func (s *Box) Network() adapter.NetworkManager {
 
 func (s *Box) Router() adapter.Router {
 	return s.router
+}
+
+func (s *Box) SongRouter() *route.Router {
+	return s.router
+}
+
+func (s *Box) SongServer() []adapter.LifecycleService {
+	return s.internalService
 }
 
 func (s *Box) Inbound() adapter.InboundManager {

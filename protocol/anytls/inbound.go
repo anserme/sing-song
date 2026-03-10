@@ -133,3 +133,13 @@ func (h *inboundHandler) NewConnectionEx(ctx context.Context, conn net.Conn, sou
 	}
 	h.router.RouteConnectionEx(ctx, conn, metadata, onClose)
 }
+
+func (h *Inbound) UpdateUsers(users []string, passwords []string) error {
+	h.service.UpdateUsers(common.MapIndexed(users, func(index int, user string) anytls.User {
+		return anytls.User{
+			Name:     user,
+			Password: passwords[index],
+		}
+	}))
+	return nil
+}

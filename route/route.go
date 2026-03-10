@@ -372,7 +372,7 @@ func (r *Router) matchRule(
 	}
 
 match:
-	for currentRuleIndex, currentRule := range r.rules {
+	for currentRuleIndex, currentRule := range r.Rules() {
 		metadata.ResetRuleCache()
 		if !currentRule.Match(metadata) {
 			continue
@@ -384,6 +384,10 @@ match:
 			} else {
 				r.logger.DebugContext(ctx, "match[", currentRuleIndex, "] => ", currentRule.Action())
 			}
+			// 记录审计触发（如果 action 是 reject 且有用户信息）
+			if currentRule.Action().Type() == C.RuleActionTypeReject && metadata.User != "" {
+				r.AddAuditRecord(metadata.User, currentRuleIndex)
+			}
 		} else {
 			switch currentRule.Action().Type() {
 			case C.RuleActionTypeReject:
@@ -392,6 +396,10 @@ match:
 					r.logger.DebugContext(ctx, "pre-match[", currentRuleIndex, "] ", currentRule, " => ", currentRule.Action())
 				} else {
 					r.logger.DebugContext(ctx, "pre-match[", currentRuleIndex, "] => ", currentRule.Action())
+				}
+				// pre-match 阶段也记录审计（reject 规则）
+				if metadata.User != "" {
+					r.AddAuditRecord(metadata.User, currentRuleIndex)
 				}
 			}
 		}

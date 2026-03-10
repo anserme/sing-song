@@ -213,3 +213,11 @@ func (h *Inbound) Close() error {
 		common.PtrOrNil(h.service),
 	)
 }
+
+func (h *Inbound) UpdateUsers(users []string, passwords []string) error {
+	h.service.UpdateUsers(common.MapIndexed(users, func(index int, user string) int {
+		return index
+	}), passwords)
+	h.userNameList = users
+	return nil
+}

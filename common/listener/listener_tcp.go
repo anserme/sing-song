@@ -18,13 +18,14 @@ import (
 	"github.com/sagernet/sing/service"
 
 	"github.com/metacubex/tfo-go"
+	proxyproto "github.com/pires/go-proxyproto"
 )
 
 func (l *Listener) ListenTCP() (net.Listener, error) {
 	//nolint:staticcheck
-	if l.listenOptions.ProxyProtocol || l.listenOptions.ProxyProtocolAcceptNoHeader {
-		return nil, E.New("Proxy Protocol is deprecated and removed in sing-box 1.6.0")
-	}
+	//if l.listenOptions.ProxyProtocol || l.listenOptions.ProxyProtocolAcceptNoHeader {
+	//	return nil, E.New("Proxy Protocol is deprecated and removed in sing-box 1.6.0")
+	//}
 	var err error
 	bindAddr := M.SocksaddrFrom(l.listenOptions.Listen.Build(netip.AddrFrom4([4]byte{127, 0, 0, 1})), l.listenOptions.ListenPort)
 	var listenConfig net.ListenConfig
@@ -72,6 +73,13 @@ func (l *Listener) ListenTCP() (net.Listener, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	// Wrap with ProxyProtocol if enabled
+	if l.listenOptions.ProxyProtocol || l.listenOptions.ProxyProtocolAcceptNoHeader {
+		proxyListener := &proxyproto.Listener{
+			Listener: tcpListener,
+		}
+		tcpListener = proxyListener
 	}
 	l.logger.Info("tcp server started at ", tcpListener.Addr())
 	l.tcpListener = tcpListener

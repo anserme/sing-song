@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"time"
 
+	songService "github.com/sagernet/sing-box/song/service/model"
 	"github.com/sagernet/sing/common/varbin"
 )
 
@@ -33,6 +34,14 @@ type URLTestHistoryStorage interface {
 type V2RayServer interface {
 	LifecycleService
 	StatsService() ConnectionTracker
+}
+
+type SongServer interface {
+	LifecycleService
+	StatsLimiter() ConnectionTracker
+	UpdateLimiter(opts songService.SongStatsServiceOptions, burstWindow time.Duration)
+	GetAllUserTraffic(reset bool) []songService.UserTrafficStat
+	GetAllUserIPs(clear bool) map[string]string
 }
 
 type CacheFile interface {
